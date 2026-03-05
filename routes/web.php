@@ -22,6 +22,8 @@ use App\Livewire\UserManagement\UserShow;
 use App\Livewire\AthleteManagement\Athletes;
 use App\Livewire\AthleteManagement\CreateAthlete;
 use App\Livewire\AthleteManagement\Registration;
+use App\Livewire\AthleteManagement\RegistrationList;
+use App\Livewire\AthleteManagement\RegistrationView;
 use App\Livewire\TeamManagement\Teams;
 use App\Livewire\TeamManagement\CreateTeam;
 use App\Livewire\Master\FightMaster;
@@ -90,6 +92,8 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/', Athletes::class)->name('athlete');
         Route::get('/create/{id}', CreateAthlete::class)->name('athlete.create');
         Route::get('/registration', Registration::class)->name('athlete.registration');
+        Route::get('/athlete/registration/list', RegistrationList::class)->name('athlete.registration.list');
+        Route::get('/athlete/registration/view/{id}', RegistrationView::class)->name('athlete.registration.view');
         Route::get('/{id}', UserShow::class)->name('athlete.show');
         Route::get('/{id}/edit', UserEdit::class)->name('athlete.edit');
     });

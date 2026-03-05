@@ -16,7 +16,7 @@ return new class extends Migration
             $table->foreignId('tournament_id')->constrained('tournaments')->cascadeOnUpdate()->cascadeOnDelete();
             $table->foreignId('team_id')->nullable()->constrained('teams')->nullOnDelete(); // new
             $table->foreignId('athlete_id')->constrained('users')->cascadeOnUpdate()->cascadeOnDelete();
-            $table->foreignId('sport_id')->nullable()->constrained('sports')->nullOnDelete(); // new
+            $table->string('sport_id')->nullable(); // new
 
             $table->string('fight_category')->nullable();
             $table->string('weight_category')->nullable();

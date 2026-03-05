@@ -72,12 +72,15 @@
                             <li class="nxl-item"><a class="nxl-link" href="{{ route('athlete')}}" wire:navigate>All Athletes</a></li>
                         </ul>
                     </li>
-                    <li class="nxl-item ">
-                        <a href="{{ route('athlete.registration')}}" wire:navigate class="nxl-link">
-                            <span class="nxl-micon"><i class="feather-airplay"></i></span>
-                            <span class="nxl-mtext">Athlete Registration</span><span class="nxl-arrow"></span>
+                    <li class="nxl-item nxl-hasmenu">
+                        <a href="javascript:void(0);" class="nxl-link">
+                            <span class="nxl-micon"><i class="feather-users"></i></span>
+                            <span class="nxl-mtext">Registration</span><span class="nxl-arrow"><i class="feather-chevron-right"></i></span>
                         </a>
-
+                        <ul class="nxl-submenu">
+                            <li class="nxl-item"><a class="nxl-link" href="{{ route('athlete.registration')}}" wire:navigate>Athlete Registration</a></li>
+                            <li class="nxl-item"><a class="nxl-link" href="{{ route('athlete.registration.list')}}" wire:navigate>New Registration List</a></li>
+                        </ul>
                     </li>
                     <li class="nxl-item nxl-hasmenu">
                         <a href="javascript:void(0);" class="nxl-link">

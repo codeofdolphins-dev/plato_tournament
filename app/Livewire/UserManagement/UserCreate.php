@@ -11,6 +11,7 @@ use Spatie\Permission\Models\Role;
 use Illuminate\Support\Facades\Hash;
 use App\Traits\WithSweetAlert;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class UserCreate extends Component
 {
@@ -153,6 +154,9 @@ class UserCreate extends Component
 
         // Assign Role
         $user->assignRole($this->role);
+        $role = DB::table('roles')->where('name',$this->role)->first();
+        $user->role_id = $role->id;
+        $user->save();
 
         $this->toast('Success', 'User created successfully!', 'success');
 

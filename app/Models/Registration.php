@@ -3,9 +3,13 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
 
-class Registration extends Model
+class Registration extends Model implements HasMedia
 {
+    use InteractsWithMedia;
+
     protected $fillable = [
         'tournament_id',
         'team_id', // new
@@ -23,9 +27,6 @@ class Registration extends Model
         'approved_by',
         'approved_at',
 
-        'fight_category_id',
-        'weight_category_id',
-        'height_category_id',
         'tshirt_size',
         'extra_tshirt_qty',
         'extra_tshirt_size',
@@ -56,4 +57,30 @@ class Registration extends Model
     {
         return $this->belongsTo(User::class, 'approved_by');
     }
+
+    public function sport()
+    {
+        return $this->belongsTo(Sport::class, 'sport_id');
+    }
+
+    public function team()
+    {
+        return $this->belongsTo(Team::class, 'team_id');
+    }
+
+    public function fight_category_name()
+    {
+        return $this->belongsTo(FightCategorie::class, 'fight_category');
+    }
+
+    public function height_category_name()
+    {
+        return $this->belongsTo(HeightCategorie::class, 'height_category');
+    }
+
+    public function weight_category_name()
+    {
+        return $this->belongsTo(WeightCategorie::class, 'weight_category');
+    }
+
 }

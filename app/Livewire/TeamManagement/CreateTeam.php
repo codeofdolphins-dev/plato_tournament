@@ -108,6 +108,10 @@ class CreateTeam extends Component
                     ->usingName('signature')
                     ->toMediaCollection('signatures');
             }
+
+            $user = User::find($this->team_head_id);
+            $user->team_id = $team->id;
+            $user->save();
         });
 
         $this->toast('Success', 'Team created successfully', 'success');

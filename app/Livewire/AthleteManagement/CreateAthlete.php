@@ -15,6 +15,7 @@ use App\Models\Sport;
 use App\Models\FightCategorie;
 use App\Models\WeightCategorie;
 use App\Models\HeightCategorie;
+use Illuminate\Support\Facades\Hash;
 
 class CreateAthlete extends Component
 {
@@ -258,7 +259,6 @@ class CreateAthlete extends Component
 
     public function save()
     {
-        dd($this->all());
         $this->validate();
 
         if (BanList::where('govt_id_no', $this->govt_id_no)->exists()) {
@@ -281,10 +281,20 @@ class CreateAthlete extends Component
                     'last_name' =>  $last_name,
                     'dob' => $this->dob,
                     'sex' => $this->sex,
-                    'city' => $this->city,
+                    'city_id' => $this->city,
                     'govt_id_type' => $this->govt_id_type,
                     'govt_id_no' => $this->govt_id_no,
+                    'user_code' => 'USER-' . now()->format('Ymd-His') . '-' . rand(100,999),
+                    'mobile_no' => $this->mobile_no,
+                    'email' => $this->email,
+                    'password' => Hash::make(12345678),
+                    'team_id' => $this->team_id,
                 ]);
+
+                $athlete->assignRole('Athlete');
+                $role = DB::table('roles')->where('name','Athlete')->first();
+                $athlete->role_id = $role->id;
+                $athlete->save();
             }
 
             if (Registration::where('tournament_id', $this->tournament_id)
@@ -294,18 +304,13 @@ class CreateAthlete extends Component
                 throw new \Exception('Athlete already registered in this tournament.');
             }
 
-            $photoPath = $this->athlete_photo?->store('athletes', 'public');
-            $fitnessPath = $this->fitness_certificate?->store('fitness', 'public');
-            $signPath = $this->signature?->store('signatures', 'public');
-            $mediclaimPath = $this->mediclaim_card ? $this->mediclaim_card->store('mediclaim_cards', 'public') : null;
-
-            Registration::create([
+            $registration = Registration::create([
                 'tournament_id' => $this->tournament_id,
                 'team_id' => $this->team_id,
                 'athlete_id' => $athlete->id,
-                'fight_category_id' => $this->fight_category_id,
-                'weight_category_id' => $this->weight_category_id,
-                'height_category_id' => $this->height_category_id,
+                'fight_category' => $this->fight_category_id,
+                'weight_category' => $this->weight_category_id,
+                'height_category' => $this->height_category_id,
                 'sport_id' => $this->sport_id,
                 'tshirt_size' => $this->tshirt_size,
                 'extra_tshirt_qty' => $this->extra_tshirt_qty,
@@ -320,20 +325,84 @@ class CreateAthlete extends Component
                 'email' => $this->email,
                 'emergency_contact' => $this->emergency_contact,
                 'status' => 'hold', // waiting for Team Head Approval
-                'photo' => $photoPath,
-                'fitness_certificate' => $fitnessPath,
-                'signature' => $signPath,
                 'submitted_by' => Auth::id(),
                 'tshirt_size' => $this->tshirt_size,
                 'emergency_person_name' => $this->emergency_person_name,
                 'emergency_relationship' => $this->emergency_relationship,
 
             ]);
+
+            if ($this->mediclaim_card) {
+                $registration->addMedia($this->mediclaim_card->getRealPath())
+                    ->usingName('mediclaim_card')
+                    ->toMediaCollection('mediclaim_card');
+            }
+
+
+            if ($this->athlete_photo) {
+                $registration->addMedia($this->athlete_photo->getRealPath())
+                    ->usingName('athlete_photo')
+                    ->toMediaCollection('athlete_photo');
+            }
+
+            if ($this->aadhaar_front) {
+                $registration->addMedia($this->aadhaar_front->getRealPath())
+                    ->usingName('aadhaar_front')
+                    ->toMediaCollection('aadhaar_front');
+            }
+
+            if ($this->aadhaar_back) {
+                $registration->addMedia($this->aadhaar_back->getRealPath())
+                    ->usingName('aadhaar_back')
+                    ->toMediaCollection('aadhaar_back');
+            }
+
+            if ($this->fitness_certificate) {
+                $registration->addMedia($this->fitness_certificate->getRealPath())
+                    ->usingName('fitness_certificate')
+                    ->toMediaCollection('fitness_certificate');
+            }
+
+            if ($this->signature) {
+                $registration->addMedia($this->signature->getRealPath())
+                    ->usingName('signature')
+                    ->toMediaCollection('signature');
+            }
+
+            if ($this->birth_certificate) {
+                $registration->addMedia($this->birth_certificate->getRealPath())
+                    ->usingName('birth_certificate')
+                    ->toMediaCollection('birth_certificate');
+            }
+
+            if ($this->passport_pages) {
+                $registration->addMedia($this->passport_pages->getRealPath())
+                    ->usingName('passport_pages')
+                    ->toMediaCollection('passport_pages');
+            }
+
+            if ($this->voter_card) {
+                $registration->addMedia($this->voter_card->getRealPath())
+                    ->usingName('voter_card')
+                    ->toMediaCollection('voter_card');
+            }
+
+            if ($this->athlete_signature) {
+                $registration->addMedia($this->athlete_signature->getRealPath())
+                    ->usingName('athlete_signature')
+                    ->toMediaCollection('athlete_signature');
+            }
+
+            if ($this->parent_signature) {
+                $registration->addMedia($this->parent_signature->getRealPath())
+                    ->usingName('parent_signature')
+                    ->toMediaCollection('parent_signature');
+            }
         });
 
         session()->flash('success', 'Athlete Registration Submitted Successfully.');
 
-        return redirect()->route('admin.registrations.index');
+        return redirect()->route('admin.registrations');
     }
 
     /*
