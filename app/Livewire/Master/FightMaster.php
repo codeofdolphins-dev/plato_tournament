@@ -3,148 +3,116 @@
 namespace App\Livewire\Master;
 
 use Livewire\Component;
-use App\Models\Sport;
+use Livewire\WithPagination;
 use App\Models\FightCategorie;
-use App\Models\WeightCategorie;
-use App\Models\HeightCategorie;
 
 class FightMaster extends Component
 {
-    // Dropdown selections
-    public $sport_id;
-    public $fight_category_id;
-    public $weight_category_id;
-    public $weight_name;
-    public $min_weight;
-    public $max_weight;
+    use WithPagination;
 
-    // Form fields
-    public $fight_name;
-    public $height_name;
-    public $min_height;
-    public $max_height;
+    protected $paginationTheme = 'bootstrap';
 
-    // Data collections
-    public $sports = [];
-    public $fightCategories = [];
-    public $weightCategories = [];
-    public $heightCategories = [];
+    public $search = '';
+    public $perPage = 10;
 
-    public function mount()
+    public $filterStatus = 'all';
+
+    public $sortField = 'created_at';
+    public $sortDirection = 'desc';
+
+    public $selected = [];
+    public $selectAll = false;
+
+    public $deleteId;
+
+    protected $queryString = ['search'];
+
+    public function updatingSearch()
     {
-        $this->sports = Sport::orderBy('name')->get();
+        $this->resetPage();
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | DEPENDENT DROPDOWNS
-    |--------------------------------------------------------------------------
-    */
-
-    public function updatedSportId($value)
+    public function sortBy($field)
     {
-        $this->fightCategories = FightCategorie::where('sport_id', $value)->orderBy('name')->get();
-        $this->fight_category_id = null;
-        $this->weightCategories = [];
-        $this->heightCategories = [];
+        if ($this->sortField == $field) {
+            $this->sortDirection = $this->sortDirection == 'asc' ? 'desc' : 'asc';
+        } else {
+            $this->sortDirection = 'asc';
+        }
+
+        $this->sortField = $field;
     }
 
-    public function updatedFightCategoryId($value)
+    public function toggleStatus($id)
     {
-        $this->weightCategories = WeightCategorie::where('fight_category_id', $value)->orderBy('name')->get();
-        $this->weight_category_id = null;
-        $this->heightCategories = [];
+        $fight = FightCategorie::find($id);
+
+        $fight->update([
+            'is_active' => !$fight->is_active
+        ]);
     }
 
-    public function updatedWeightCategoryId($value)
+    public function confirmDelete($id)
     {
-        $this->heightCategories = HeightCategorie::where('weight_category_id', $value)->orderBy('name')->get();
+        $this->deleteId = $id;
+
+        $this->dispatch('showDeleteModal');
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | STORE METHODS
-    |--------------------------------------------------------------------------
-    */
-
-    public function saveFightCategory()
+    public function delete()
     {
-        $this->validate([
-            'sport_id' => 'required',
-            'fight_name' => 'required'
-        ]);
+        FightCategorie::find($this->deleteId)->delete();
 
-        FightCategorie::create([
-            'sport_id' => $this->sport_id,
-            'name' => $this->fight_name,
-            'is_active' => 1,
-        ]);
-
-        $this->fight_name = null;
-        $this->updatedSportId($this->sport_id);
-        session()->flash('success', 'Fight Category Created Successfully');
+        session()->flash('success', 'Fight Category Deleted');
     }
 
-    public function saveWeightCategory()
+    public function confirmBulkAction($action)
     {
-        $this->validate([
-            'fight_category_id' => 'required',
-            'weight_name' => 'required',
-            'min_weight' => 'required|numeric',
-            'max_weight' => 'required|numeric|gt:min_weight',
-        ]);
+        if ($action == 'delete') {
+            FightCategorie::whereIn('id', $this->selected)->delete();
+        }
 
-        WeightCategorie::create([
-            'sport_id' => FightCategorie::find($this->fight_category_id)->sport_id,
-            'fight_category_id' => $this->fight_category_id,
-            'name' => $this->weight_name,
-            'min_weight' => $this->min_weight,
-            'max_weight' => $this->max_weight,
-            'is_active' => 1,
-        ]);
+        if ($action == 'set_active') {
+            FightCategorie::whereIn('id', $this->selected)->update([
+                'is_active' => 1
+            ]);
+        }
 
-        // Reset fields
-        $this->weight_name = null;
-        $this->min_weight = null;
-        $this->max_weight = null;
+        if ($action == 'set_inactive') {
+            FightCategorie::whereIn('id', $this->selected)->update([
+                'is_active' => 0
+            ]);
+        }
 
-        $this->updatedFightCategoryId($this->fight_category_id);
-
-        session()->flash('success', 'Weight Category Created Successfully');
-    }
-
-    public function saveHeightCategory()
-    {
-        $this->validate([
-            'weight_category_id' => 'required',
-            'height_name' => 'required',
-            'min_height' => 'required|numeric',
-            'max_height' => 'required|numeric|gt:min_height',
-        ]);
-
-        $weight = WeightCategorie::find($this->weight_category_id);
-
-        HeightCategorie::create([
-            'sport_id' => $weight->sport_id,
-            'weight_category_id' => $this->weight_category_id,
-            'name' => $this->height_name,
-            'min_height' => $this->min_height,
-            'max_height' => $this->max_height,
-            'is_active' => 1,
-        ]);
-
-        // Reset
-        $this->height_name = null;
-        $this->min_height = null;
-        $this->max_height = null;
-
-        $this->updatedWeightCategoryId($this->weight_category_id);
-
-        session()->flash('success', 'Height Category Created Successfully');
+        $this->selected = [];
+        $this->selectAll = false;
     }
 
     public function render()
     {
-        return view('livewire.master.fight-master');
+        $fights = FightCategorie::with('sport')
+
+            ->when($this->search, function ($query) {
+                $query->where('name', 'like', '%' . $this->search . '%');
+            })
+
+            ->when($this->filterStatus != 'all', function ($query) {
+
+                if ($this->filterStatus == 'active') {
+                    $query->where('is_active', 1);
+                }
+
+                if ($this->filterStatus == 'inactive') {
+                    $query->where('is_active', 0);
+                }
+            })
+
+            ->orderBy($this->sortField, $this->sortDirection)
+
+            ->paginate($this->perPage);
+
+        return view('livewire.master.fight-master', [
+            'fights' => $fights
+        ]);
     }
 }

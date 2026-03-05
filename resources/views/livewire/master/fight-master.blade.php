@@ -1,120 +1,155 @@
-<div class="card p-4">
+<div class="nxl-content">
+    <div class="page-header">
+        <div class="page-header-left d-flex align-items-center">
+            <div class="page-header-title">
+                <h5 class="m-b-10">Fight Categories</h5>
+            </div>
+            <ul class="breadcrumb">
+                <li class="breadcrumb-item"><a href="#">Home</a></li>
+                <li class="breadcrumb-item">Fight Master</li>
+            </ul>
+        </div>
+        <div class="page-header-right ms-auto">
+            <div class="d-flex align-items-center gap-2">
+                <input type="text"
+                    class="form-control"
+                    placeholder="Search fight category..."
+                    wire:model.live="search"
+                    style="width:220px;">
+                <div class="btn-group">
+                    <button class="btn btn-light dropdown-toggle" data-bs-toggle="dropdown">
+                        Filters
+                    </button>
+                    <div class="dropdown-menu p-3 dropdown-menu-end">
+                        <label>Status</label>
+                        <select class="form-control" wire:model="filterStatus">
+                            <option value="all">All</option>
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                        </select>
+                        <label class="mt-2">Per Page</label>
+                        <select class="form-control" wire:model="perPage">
+                            <option>10</option>
+                            <option>25</option>
+                            <option>50</option>
+                            <option>100</option>
+                        </select>
+                    </div>
+                </div>
+                <a href="{{ route('fight.master.create') }}"
+                    wire:navigate
+                    class="btn btn-primary">
 
-    <h4 class="mb-4">Fight Master Management</h4>
-
-    @if(session()->has('success'))
-        <div class="alert alert-success">{{ session('success') }}</div>
-    @endif
-
-    <div class="row mb-4">
-        <div class="col-md-4">
-            <label>Sport</label>
-            <select wire:model="sport_id" class="form-control">
-                <option value="">Select Sport</option>
-                @foreach($sports as $sport)
-                    <option value="{{ $sport->id }}">{{ $sport->name }}</option>
-                @endforeach
-            </select>
+                    <i class="feather-plus me-2"></i>
+                    Create Fight
+                </a>
+            </div>
         </div>
     </div>
-
-    <hr>
-
-    {{-- Fight Category --}}
-    <div class="row mb-3">
-        <div class="col-md-6">
-            <label>New Fight Category</label>
-            <input type="text" wire:model="fight_name" class="form-control">
-        </div>
-        <div class="col-md-3 mt-4">
-            <button wire:click="saveFightCategory" class="btn btn-primary">
-                Add Fight Category
-            </button>
+    <div class="main-content">
+        <div class="card stretch stretch-full">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th width="30">
+                                    <input type="checkbox" wire:model="selectAll">
+                                </th>
+                                <th wire:click="sortBy('name')" style="cursor:pointer">
+                                    Fight Category
+                                </th>
+                                <th>Sport</th>
+                                <th wire:click="sortBy('created_at')" style="cursor:pointer">
+                                    Created
+                                </th>
+                                <th>Status</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse($fights as $fight)
+                            <tr>
+                                <td>
+                                    <input type="checkbox"
+                                        value="{{ $fight->id }}"
+                                        wire:model="selected">
+                                </td>
+                                <td class="fw-semibold">
+                                    {{ $fight->name }}
+                                </td>
+                                <td>
+                                    {{ $fight->sport->name ?? '-' }}
+                                </td>
+                                <td>
+                                    {{ $fight->created_at->format('d M Y') }}
+                                </td>
+                                <td>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input"
+                                            type="checkbox"
+                                            wire:click="toggleStatus({{ $fight->id }})"
+                                            {{ $fight->is_active ? 'checked' : '' }}>
+                                    </div>
+                                </td>
+                                <td class="text-end">
+                                    <div class="d-flex justify-content-end gap-2">
+                                        <a href="{{ route('fight.master.edit',$fight->id) }}" wire:navigate
+                                            class="btn btn-sm btn-light">
+                                            <i class="feather-edit"></i>
+                                        </a>
+                                        <button
+                                            class="btn btn-sm btn-light"
+                                            wire:click="confirmDelete({{ $fight->id }})">
+                                            <i class="feather-trash text-danger"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            @empty
+                            <tr>
+                                <td colspan="6" class="text-center py-4">
+                                    No Fight Category Found
+                                </td>
+                            </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+                <div class="d-flex justify-content-between align-items-center p-3">
+                    <div>
+                        <div class="dropdown">
+                            <button class="btn btn-outline-secondary dropdown-toggle"
+                                data-bs-toggle="dropdown">
+                                Bulk Actions
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li>
+                                    <a class="dropdown-item"
+                                        wire:click.prevent="confirmBulkAction('delete')">
+                                        Delete
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item"
+                                        wire:click.prevent="confirmBulkAction('set_active')">
+                                        Set Active
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item"
+                                        wire:click.prevent="confirmBulkAction('set_inactive')">
+                                        Set Inactive
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div>
+                        {{ $fights->links() }}
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
-
-    <hr>
-
-    {{-- Weight Category --}}
-    <div class="row mb-3">
-
-        <div class="col-md-3">
-            <label>Fight Category</label>
-            <select wire:model="fight_category_id" class="form-control">
-                <option value="">Select Fight Category</option>
-                @foreach($fightCategories as $cat)
-                    <option value="{{ $cat->id }}">{{ $cat->name }}</option>
-                @endforeach
-            </select>
-            @error('fight_category_id') <small class="text-danger">{{ $message }}</small> @enderror
-        </div>
-
-        <div class="col-md-3">
-            <label>Weight Category Name</label>
-            <input type="text" wire:model="weight_name" class="form-control">
-            @error('weight_name') <small class="text-danger">{{ $message }}</small> @enderror
-        </div>
-
-        <div class="col-md-2">
-            <label>Min Weight (kg)</label>
-            <input type="number" wire:model="min_weight" class="form-control">
-            @error('min_weight') <small class="text-danger">{{ $message }}</small> @enderror
-        </div>
-
-        <div class="col-md-2">
-            <label>Max Weight (kg)</label>
-            <input type="number" wire:model="max_weight" class="form-control">
-            @error('max_weight') <small class="text-danger">{{ $message }}</small> @enderror
-        </div>
-
-        <div class="col-md-2 mt-4">
-            <button wire:click="saveWeightCategory" class="btn btn-success w-100">
-                Add Weight
-            </button>
-        </div>
-
-    </div>
-
-    <hr>
-
-   {{-- Height Category --}}
-    <div class="row mb-3">
-
-        <div class="col-md-3">
-            <label>Weight Category</label>
-            <select wire:model="weight_category_id" class="form-control">
-                <option value="">Select Weight Category</option>
-                @foreach($weightCategories as $weight)
-                    <option value="{{ $weight->id }}">{{ $weight->name }}</option>
-                @endforeach
-            </select>
-            @error('weight_category_id') <small class="text-danger">{{ $message }}</small> @enderror
-        </div>
-
-        <div class="col-md-3">
-            <label>Height Category Name</label>
-            <input type="text" wire:model="height_name" class="form-control">
-            @error('height_name') <small class="text-danger">{{ $message }}</small> @enderror
-        </div>
-
-        <div class="col-md-2">
-            <label>Min Height (cm)</label>
-            <input type="number" wire:model="min_height" class="form-control">
-            @error('min_height') <small class="text-danger">{{ $message }}</small> @enderror
-        </div>
-
-        <div class="col-md-2">
-            <label>Max Height (cm)</label>
-            <input type="number" wire:model="max_height" class="form-control">
-            @error('max_height') <small class="text-danger">{{ $message }}</small> @enderror
-        </div>
-
-        <div class="col-md-2 mt-4">
-            <button wire:click="saveHeightCategory" class="btn btn-warning w-100">
-                Add Height
-            </button>
-        </div>
-
-    </div>
-
 </div>

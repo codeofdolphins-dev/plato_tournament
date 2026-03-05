@@ -27,6 +27,8 @@ use App\Livewire\AthleteManagement\RegistrationView;
 use App\Livewire\TeamManagement\Teams;
 use App\Livewire\TeamManagement\CreateTeam;
 use App\Livewire\Master\FightMaster;
+use App\Livewire\Master\CreateFightMaster;
+use App\Livewire\Master\EditFightMaster;
 use App\Livewire\TournamentManagement\Tournaments;
 use App\Livewire\TournamentManagement\CreateTournament;
 
@@ -107,6 +109,8 @@ Route::middleware(['auth'])->group(function () {
 
     Route::prefix('master')->group(function () {
         Route::get('/', FightMaster::class)->name('fight.master');
+        Route::get('/create', CreateFightMaster::class)->name('fight.master.create');
+        Route::get('/edit/{id}', EditFightMaster::class)->name('fight.master.edit');
     });
 
     Route::prefix('tournaments')->group(function () {
