@@ -41,6 +41,12 @@ class PermissionSeeder extends Seeder
             ['name' => 'Delete Template', 'module' => 'Email Templates'],
 
             ['name' => 'View Dashboard', 'module' => 'Dashboard'],
+
+            ['name' => 'Create Fight Master', 'module' => 'Dashboard'],
+            ['name' => 'Delete Fight Master', 'module' => 'Dashboard'],
+            ['name' => 'Edit Fight Master', 'module' => 'Dashboard'],
+            ['name' => 'Fight Master', 'module' => 'Dashboard'],
+            ['name' => 'View Fight Master', 'module' => 'Dashboard'],
         ];
 
         foreach ($permissions as $permission) {
