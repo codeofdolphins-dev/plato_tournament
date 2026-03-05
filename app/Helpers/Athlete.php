@@ -1,12 +1,6 @@
 <?php
 
 use Illuminate\Support\Str;
-use Carbon\Carbon;
-use App\Models\Product;
-use App\Models\AddressBook;
-use App\Models\Service;
-
-use App\Models\Settings;
 
 if (!function_exists('createSlug')) {
     function createSlug($name, $model)
